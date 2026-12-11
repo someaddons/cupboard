@@ -30,6 +30,11 @@ public class CupboardConfig<C extends ICommonConfig>
      */
     public static void initloadAll()
     {
+        if (!initializedALl)
+        {
+            return;
+        }
+
         for (CupboardConfig config : CupboardConfig.allConfigs)
         {
             config.getCommonConfig();
@@ -53,10 +58,14 @@ public class CupboardConfig<C extends ICommonConfig>
             allConfigs.add(config);
             try
             {
-                config.configPath.getParent().register(getWatchService(), StandardWatchEventKinds.ENTRY_MODIFY);
-                watchedConfigs.put(config.filename, config);
+                final WatchService watchService = getWatchService();
+                if (watchService != null)
+                {
+                    config.configPath.getParent().register(getWatchService(), StandardWatchEventKinds.ENTRY_MODIFY);
+                    watchedConfigs.put(config.filename, config);
+                }
             }
-            catch (IOException e)
+            catch (Exception e)
             {
                 Cupboard.LOGGER.warn("Failed to register config path to file watcher", e);
             }
