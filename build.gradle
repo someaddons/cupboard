@@ -95,7 +95,7 @@ if (uploaderScript.isFile()) {
     apply from: uploaderScript
 }
 curseForgeUploader.putAll([
-        minecraftVersions: ['26.3'],
+        minecraftVersions: ['26.2'],
         loaders: ['Fabric'],
         client: true,
         server: true,
