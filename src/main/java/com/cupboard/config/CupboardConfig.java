@@ -32,6 +32,11 @@ public class CupboardConfig<C extends ICommonConfig>
      */
     public static void initloadAll()
     {
+        if (!initializedALl)
+        {
+            return;
+        }
+
         for (CupboardConfig config : CupboardConfig.allConfigs)
         {
             config.getCommonConfig();
