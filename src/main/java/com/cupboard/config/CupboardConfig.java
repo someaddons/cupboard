@@ -11,8 +11,10 @@ import net.neoforged.fml.loading.FMLPaths;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.*;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 public class CupboardConfig<C extends ICommonConfig>
 {
@@ -53,10 +55,14 @@ public class CupboardConfig<C extends ICommonConfig>
             allConfigs.add(config);
             try
             {
-                config.configPath.getParent().register(getWatchService(), StandardWatchEventKinds.ENTRY_MODIFY);
-                watchedConfigs.put(config.filename, config);
+                final WatchService watchService = getWatchService();
+                if (watchService != null)
+                {
+                    config.configPath.getParent().register(getWatchService(), StandardWatchEventKinds.ENTRY_MODIFY);
+                    watchedConfigs.put(config.filename, config);
+                }
             }
-            catch (IOException e)
+            catch (Exception e)
             {
                 Cupboard.LOGGER.warn("Failed to register config path to file watcher", e);
             }
