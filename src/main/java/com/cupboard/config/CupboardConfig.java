@@ -22,15 +22,23 @@ public class CupboardConfig<C extends ICommonConfig>
     private final static Map<CupboardConfig, Integer> scheuledReloads = new HashMap<>();
     private static long                        lastUpdate     = 0;
 
+    private static boolean initializedALl = false;
+
     /**
      * Loads all registered configs
      */
     public static void initloadAll()
     {
+        if (!initializedALl)
+        {
+            return;
+        }
+
         for (CupboardConfig config : CupboardConfig.allConfigs)
         {
             config.getCommonConfig();
         }
+        initializedALl = true;
     }
 
     /**
@@ -45,10 +53,14 @@ public class CupboardConfig<C extends ICommonConfig>
             allConfigs.add(config);
             try
             {
-                config.configPath.getParent().register(getWatchService(), StandardWatchEventKinds.ENTRY_MODIFY);
-                watchedConfigs.put(config.filename, config);
+                final WatchService watchService = getWatchService();
+                if (watchService != null)
+                {
+                    config.configPath.getParent().register(getWatchService(), StandardWatchEventKinds.ENTRY_MODIFY);
+                    watchedConfigs.put(config.filename, config);
+                }
             }
-            catch (IOException e)
+            catch (Exception e)
             {
                 Cupboard.LOGGER.warn("Failed to register config path to file watcher", e);
             }
