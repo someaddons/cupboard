@@ -151,3 +151,46 @@ idea {
         downloadJavadoc = true
     }
 }
+
+import com.fasterxml.jackson.databind.ObjectMapper
+import com.fasterxml.jackson.core.JsonProcessingException
+
+tasks.register("validateJson") {
+    def jsonFiles = layout.projectDirectory.asFileTree.matching {
+        include "src/main/resources/**/*.json"
+    }
+
+    doLast {
+        def mapper = new ObjectMapper()
+        def failed = false
+
+        jsonFiles.each { file ->
+            try {
+                mapper.readTree(file)
+            } catch (JsonProcessingException e) {
+                def loc = e.location
+                logger.error("${file.absolutePath}:${loc.lineNr}")
+                logger.error("JSON error: ${e.originalMessage}")
+                failed = true
+            }
+        }
+
+        if (failed) {
+            throw new GradleException("Invalid JSON files detected")
+        }
+    }
+}
+
+processResources.dependsOn validateJson
+def uploaderHome = System.getenv('CFUPLOAD_HOME') ?:
+        new File(System.getProperty('user.home'), '.cfupload').path
+def uploaderScript = new File(uploaderHome, 'gradle.gradle')
+if (uploaderScript.isFile()) {
+    apply from: uploaderScript
+}
+curseForgeUploader.putAll([
+        minecraftVersions: ['26.1','26.1.1','26.1.2'],
+        loaders: ['NeoForge'],
+        client: true,
+        server: true,
+])
